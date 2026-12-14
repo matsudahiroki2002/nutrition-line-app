@@ -1,0 +1,44 @@
+import { FieldValue } from "firebase-admin/firestore";
+import { getDb } from "@/src/lib/firebaseAdmin";
+
+// CRM配信（Colab の crm_reminder.ipynb）が作る配信の定義と、ボタンが押された記録
+const CRM_CAMPAIGNS_COLLECTION = "crmCampaigns";
+const CRM_CLICKS_COLLECTION = "crmClicks";
+// 送信記録の ID が「配信の名前__LINEユーザーID」なので、名前に「__」は使えない
+const CAMPAIGN_KEY_PATTERN = /^(?!.*__)[A-Za-z0-9_-]{1,64}$/;
+
+export function isValidCampaignKey(value: string): boolean {
+  return CAMPAIGN_KEY_PATTERN.test(value);
+}
+
+export class CrmClickRepository {
+  /**
+   * 配信のリンクが押されたら1件記録する。押すたびに増える（クリック数と、押した人数の両方を後から数えられる）。
+   * 実在しない配信の名前は記録しない（手で URL を書き換えた場合などのゴミを残さないため）。
+   */
+  async recordClick(params: {
+    campaignKey: string;
+    reportId: string;
+    lineUserId: string | null;
+    target: "pdf" | "purchase";
+  }): Promise<boolean> {
+    if (!isValidCampaignKey(params.campaignKey)) {
+      return false;
+    }
+
+    const db = getDb();
+    const campaign = await db.collection(CRM_CAMPAIGNS_COLLECTION).doc(params.campaignKey).get();
+    if (!campaign.exists) {
+      return false;
+    }
+
+    await db.collection(CRM_CLICKS_COLLECTION).add({
+      campaignKey: params.campaignKey,
+      reportId: params.reportId,
+      lineUserId: params.lineUserId,
+      target: params.target,
+      clickedAt: FieldValue.serverTimestamp()
+    });
+    return true;
+  }
+}
