@@ -7,6 +7,9 @@ const CRM_CLICKS_COLLECTION = "crmClicks";
 // 送信記録の ID が「配信の名前__LINEユーザーID」なので、名前に「__」は使えない
 const CAMPAIGN_KEY_PATTERN = /^(?!.*__)[A-Za-z0-9_-]{1,64}$/;
 
+// 登録した当日に届く結果メッセージ。配信の定義（crmCampaigns）は無いが、いつ押されたかを配信と同じ場所に残す
+export const REGISTRATION_CAMPAIGN_KEY = "registration-day";
+
 export function isValidCampaignKey(value: string): boolean {
   return CAMPAIGN_KEY_PATTERN.test(value);
 }
@@ -27,9 +30,11 @@ export class CrmClickRepository {
     }
 
     const db = getDb();
-    const campaign = await db.collection(CRM_CAMPAIGNS_COLLECTION).doc(params.campaignKey).get();
-    if (!campaign.exists) {
-      return false;
+    if (params.campaignKey !== REGISTRATION_CAMPAIGN_KEY) {
+      const campaign = await db.collection(CRM_CAMPAIGNS_COLLECTION).doc(params.campaignKey).get();
+      if (!campaign.exists) {
+        return false;
+      }
     }
 
     await db.collection(CRM_CLICKS_COLLECTION).add({

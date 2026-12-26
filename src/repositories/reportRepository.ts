@@ -14,12 +14,14 @@ type ReportDoc = {
   userName: string;
   userNameNormalized?: string;
   serialId: string;
+  campaignId?: string;
   purchaseUrl: string;
   storagePath: string;
   resultPdfUrl: string;
   lineRegistrationFlag?: boolean;
   pdfSendFlag?: boolean;
   lineUserId?: string | null;
+  lineRegisteredAt?: Timestamp;
   pdfClickedFlag?: boolean;
   urlClickedFlag?: boolean;
   updatedAt: Timestamp;
@@ -56,6 +58,7 @@ function toReportEntity(id: string, doc: Partial<ReportDoc>): ReportEntity {
     userName: sanitizeString(doc.userName),
     userNameNormalized: sanitizeString(doc.userNameNormalized),
     serialId: sanitizeString(doc.serialId),
+    campaignId: sanitizeString(doc.campaignId),
     purchaseUrl: sanitizeString(doc.purchaseUrl),
     storagePath: sanitizeString(doc.storagePath),
     resultPdfUrl: sanitizeString(doc.resultPdfUrl),
@@ -152,6 +155,8 @@ export class ReportRepository {
           {
             lineUserId,
             lineRegistrationFlag: true,
+            // CRM配信の「登録から何日後」の起点。updatedAt はボタンを押すたびに変わるので使えない
+            lineRegisteredAt: FieldValue.serverTimestamp(),
             updatedAt: FieldValue.serverTimestamp()
           },
           { merge: true }

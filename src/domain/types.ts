@@ -7,6 +7,7 @@ export type ReportEntity = {
   userName: string;
   userNameNormalized: string;
   serialId: string;
+  campaignId: string;
   purchaseUrl: string;
   storagePath: string;
   resultPdfUrl: string;
