@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReportRepository } from "@/src/repositories/reportRepository";
 import { ReportResultActions } from "@/src/components/reportResultActions";
+import { withPurchaseUtm } from "@/src/lib/purchaseUtm";
 
 type PageProps = {
   params: Promise<{
@@ -44,7 +45,11 @@ export default async function ResultPage({ params }: PageProps) {
         <ReportResultActions
           reportId={report.id}
           pdfUrl={report.resultPdfUrl}
-          purchaseUrl={report.purchaseUrl}
+          purchaseUrl={withPurchaseUtm(report.purchaseUrl, {
+            reportId: report.id,
+            campaignId: report.campaignId,
+            medium: "web"
+          })}
         />
 
         <div className="footerLinks">
