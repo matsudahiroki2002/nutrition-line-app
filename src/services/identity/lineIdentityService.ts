@@ -21,6 +21,7 @@ type LiffSdk = {
   isInClient?: () => boolean;
   login: (input?: { redirectUri?: string }) => void;
   getProfile: () => Promise<LiffProfile>;
+  getAccessToken?: () => string | null;
   closeWindow?: () => void;
 };
 
@@ -231,6 +232,11 @@ class LiffLineIdentityService implements LineIdentityService {
 
 export function createLineIdentityService(): LineIdentityService {
   return new LiffLineIdentityService(publicEnv.NEXT_PUBLIC_LIFF_ID);
+}
+
+/** サーバー側で本人を確かめるためのトークン。resolveLineUserId() が成功した後に呼ぶ */
+export function getLiffAccessToken(): string | null {
+  return window.liff?.getAccessToken?.() ?? null;
 }
 
 export function closeLiffWindowIfPossible(): boolean {

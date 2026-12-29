@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { closeLiffWindowIfPossible, createLineIdentityService } from "@/src/services/identity/lineIdentityService";
+import { parseMenuLaunch } from "@/src/lib/menuTarget";
 
 type VerifyApiResponse = {
   ok: boolean;
@@ -24,6 +25,11 @@ export default function SerialPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    // トップページがメニューの表示に切り替わるところなので、LIFF の初期化を二重に走らせない
+    if (parseMenuLaunch(window.location.search)) {
+      return;
+    }
+
     let active = true;
 
     async function resolveIdentity() {
