@@ -103,6 +103,22 @@ export class ReportRepository {
     return toReportEntity(snapshot.id, snapshot.data() as ReportDoc);
   }
 
+  /** 1人に複数のレポートがあれば、受診日が新しいものを返す（CRM配信のノートブックと同じ選び方） */
+  async findLatestByLineUserId(lineUserId: string): Promise<ReportEntity | null> {
+    const normalizedLineUserId = lineUserId.trim();
+    if (!normalizedLineUserId) {
+      return null;
+    }
+
+    const snapshot = await this.db.collection(REPORTS_COLLECTION).where("lineUserId", "==", normalizedLineUserId).get();
+
+    // storagePath の先頭10文字が受診日（YYYY-MM-DD）。同じ日なら ID の順で決め、開くたびに変わらないようにする
+    const sortKey = (report: ReportEntity) => `${report.storagePath.slice(0, 10)}/${report.id}`;
+    return snapshot.docs
+      .map((doc) => toReportEntity(doc.id, doc.data() as ReportDoc))
+      .reduce<ReportEntity | null>((latest, report) => (!latest || sortKey(report) > sortKey(latest) ? report : latest), null);
+  }
+
   async findByUserNameNormalizedAndSerialId(input: {
   userNameNormalized: string;
   serialId: string;

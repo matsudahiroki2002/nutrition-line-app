@@ -9,6 +9,10 @@ const CAMPAIGN_KEY_PATTERN = /^(?!.*__)[A-Za-z0-9_-]{1,64}$/;
 
 // 登録した当日に届く結果メッセージ。配信の定義（crmCampaigns）は無いが、いつ押されたかを配信と同じ場所に残す
 export const REGISTRATION_CAMPAIGN_KEY = "registration-day";
+// リッチメニュー。配信ではないので、こちらも配信の定義は無い
+export const RICH_MENU_CAMPAIGN_KEY = "rich-menu";
+
+const KEYS_WITHOUT_CAMPAIGN = [REGISTRATION_CAMPAIGN_KEY, RICH_MENU_CAMPAIGN_KEY];
 
 export function isValidCampaignKey(value: string): boolean {
   return CAMPAIGN_KEY_PATTERN.test(value);
@@ -30,7 +34,7 @@ export class CrmClickRepository {
     }
 
     const db = getDb();
-    if (params.campaignKey !== REGISTRATION_CAMPAIGN_KEY) {
+    if (!KEYS_WITHOUT_CAMPAIGN.includes(params.campaignKey)) {
       const campaign = await db.collection(CRM_CAMPAIGNS_COLLECTION).doc(params.campaignKey).get();
       if (!campaign.exists) {
         return false;
